@@ -1,7 +1,8 @@
 pluginManagement {
+    includeBuild("../build-logic")
     repositories {
-        maven("https://repo1.maven.org/maven2")
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 rootProject.name = "lantern-fleet"

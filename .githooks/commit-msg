@@ -1,17 +1,35 @@
 #!/usr/bin/env bash
-# Marks every commit made in refactor mode with a "Refactor-Mode: <why>"
-# trailer, and refuses that trailer on any other commit, so the trailer always
-# means the author switched the mode on (scripts/refactor-mode).
+# Marks every commit made in refactor mode that changes production code with a "Refactor-Mode: <why>"
+# trailer, and refuses that trailer on any other commit, so the trailer always means the author switched
+# the mode on (scripts/refactor-mode) and pre-commit held the commit to the refactor terms.
+#
+# A commit in refactor mode that changes no production code is an ordinary commit: pre-commit does not
+# check it against the refactor terms, so it gets no trailer. Rewording a refactor commit (commit --amend,
+# a rebase reword) keeps the trailer HEAD already has, as long as nothing is staged: the code is the code
+# that was checked.
 set -o pipefail
 root=$(git rev-parse --show-toplevel)
 export BDD_GATES_ROOT=$root
 . "$root/.claude/bdd-gates/lib.sh"
 
+trailer_of() { git interpret-trailers --parse "$@" | grep '^Refactor-Mode:'; }
+
 if bdd_refactor_on; then
-  git interpret-trailers --in-place --if-exists replace \
-    --trailer "Refactor-Mode: $(bdd_refactor_field reason)" "$1"
-elif grep -q '^Refactor-Mode:' "$1"; then
-  echo "commit-msg: a Refactor-Mode trailer, but refactor mode is not on for this commit." >&2
-  exit 1
+  bdd_load
+  prod=""
+  while IFS= read -r f; do
+    bdd_is_prod "$f" && { prod=yes; break; }
+  done < <(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+  if [ -n "$prod" ]; then
+    git interpret-trailers --in-place --if-exists replace \
+      --trailer "Refactor-Mode: $(bdd_refactor_field reason)" "$1"
+    exit 0
+  fi
 fi
-exit 0
+grep -q '^Refactor-Mode:' "$1" || exit 0
+head_trailer=$(git log -1 --format=%B HEAD 2>/dev/null | trailer_of)
+if [ -n "$head_trailer" ] && [ "$(trailer_of "$1")" = "$head_trailer" ] && git diff --cached --quiet HEAD 2>/dev/null; then
+  exit 0
+fi
+echo "commit-msg: a Refactor-Mode trailer, but this commit is no refactor commit: refactor mode is not on, or it changes no production code (a reworded refactor commit keeps its own trailer only with nothing staged)." >&2
+exit 1

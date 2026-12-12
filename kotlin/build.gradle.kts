@@ -1,25 +1,24 @@
 plugins {
-    kotlin("jvm") version "2.5.0"
+    // Kotlin 2.0.x: detekt 1.23 runs on 2.0.21 (bdd-gates kotlin-stack-v2). Move up with detekt 2.
+    kotlin("jvm") version "2.0.21"
+    id("bddgates.kotlin-quality")
+    id("bddgates.bdd-log")
 }
 
 repositories {
-    maven("https://repo1.maven.org/maven2")
+    mavenCentral()
 }
 
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation(platform("io.cucumber:cucumber-bom:7.18.0"))
+    testImplementation(platform("org.junit:junit-bom:5.11.3"))
+    testImplementation("io.cucumber:cucumber-java")
+    testImplementation("io.cucumber:cucumber-junit-platform-engine")
     testImplementation("org.junit.platform:junit-platform-suite")
-    testImplementation("io.cucumber:cucumber-java:8.1.0")
-    testImplementation("io.cucumber:cucumber-junit-platform-engine:8.1.0")
     testImplementation(kotlin("test"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 kotlin { jvmToolchain(21) }
 
-tasks.test {
-    useJUnitPlatform()
-    // A missing step definition is a failure, not a skip: red means red.
-    systemProperty("cucumber.junit-platform.discovery.as-root-engine", "false")
-    testLogging { events("passed", "failed", "skipped"); showStandardStreams = true }
-}
+tasks.test { useJUnitPlatform() }

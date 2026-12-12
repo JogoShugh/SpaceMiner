@@ -11,7 +11,10 @@ regex=$(bdd_value bddRawCommandRegex)
 
 command=$(jq -r '.tool_input.command // empty')
 [ -n "$command" ] || exit 0
-case "$command" in *bdd-gates/bdd-run.sh*) exit 0 ;; esac
+# The wrapper call alone is allowed: one command, no chaining, substitution or redirect. A command that
+# also runs something else is checked as a whole.
+wrapper='^[[:space:]]*'"$(bdd_call_prefix)"'\.claude/bdd-gates/bdd-run\.sh([[:space:]]+[^;&|`$()<>]*)?$'
+printf '%s\n' "$command" | grep -Eq -- "$wrapper" && [ "$(printf '%s\n' "$command" | wc -l)" -le 1 ] && exit 0
 
 if printf '%s\n' "$command" | grep -Eq -- "$regex"; then
   echo "Blocked: run tests through .claude/bdd-gates/bdd-run.sh [extra args] so the BDD_RUN result is logged." >&2

@@ -29,3 +29,4 @@ node_modules
 
 # bdd-gates event log (local)
 .claude/tdd-events.log
+.claude/bdd-runs/

@@ -1,0 +1,7 @@
+{
+  "build-logic/build.gradle.kts": "4d1fa50716e249a9d9c7f45c9dc241e956516a9c",
+  "build-logic/settings.gradle.kts": "1286e04caf373e8f5ba5e03b0818cfaf735883cf",
+  "build-logic/src/main/kotlin/bddgates.bdd-log.gradle.kts": "f18518e69d638776c9cded1362ee00cf81350f09",
+  "build-logic/src/main/kotlin/bddgates.kotlin-quality.gradle.kts": "aa34c994e16dd091c57ffb5d47417b1896b55d7a",
+  "scripts/gradle-builds.sh": "5e57ad3cf7cf2306ab76ae3b284492a79db8ea96"
+}
