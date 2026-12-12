@@ -1,0 +1,19 @@
+{
+  "stack": "gradle-kotlin (Kotlin 2, module kotlin/)",
+  "prodPatterns": [
+    "kotlin/src/main/kotlin/*.kt"
+  ],
+  "featurePatterns": [
+    "kotlin/src/test/resources/features/*.feature"
+  ],
+  "lintPatterns": [],
+  "lintCommand": "",
+  "checkCommand": ".claude/bdd-gates/bdd-run.sh",
+  "bddCommand": "cd kotlin && gradle test --console=plain",
+  "bddLogging": "wrapper",
+  "bddRawCommandRegex": "(^|[;&|(][[:space:]]*)([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*([^[:space:];&|]*/)?(gradle|gradlew)([[:space:]][^;&|]*)?[[:space:]](test|check|build)([[:space:];&|)]|$)",
+  "testPatterns": [
+    "kotlin/src/test/*"
+  ],
+  "protectedFiles": []
+}
